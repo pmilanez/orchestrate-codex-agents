@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "setup": "./scripts/verify.sh",
+    "run": "./scripts/verify.sh"
+  },
+  "runScriptMode": "concurrent"
+}

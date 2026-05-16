@@ -1,0 +1,4 @@
+interface:
+  display_name: "Orchestrate Codex Agents"
+  short_description: "Coordinate Codex subagents through .context task state."
+  default_prompt: "Use orchestrate-codex-agents. Act as the orchestrator and run /orch:status."
