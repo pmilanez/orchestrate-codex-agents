@@ -104,10 +104,22 @@ Do not edit files unless explicitly instructed later.
 
 Check:
 - PR URL/base/head in <TASK_DIR>/pr.md
+- <SKILL_DIR>/references/pr-readiness-gate.md
 - CI/check status
-- unresolved review threads/comments
+- mergeStateStatus, draft state, and reviewDecision
+- unresolved review threads/comments using GitHub GraphQL, not only bot summaries
 - diff vs <TASK_DIR>/spec.md and <TASK_DIR>/plan.md
 - skill usage and engineering-values compliance
+
+Run:
+- <SKILL_DIR>/scripts/check_pr_readiness.sh <PR_NUMBER_OR_URL> --repo <OWNER/REPO>
+
+Update:
+- <TASK_DIR>/pr.md with fresh PR URL/base/head/head SHA, check summary, merge state, draft state, and active unresolved thread count
+- <TASK_DIR>/final-review.md with concise findings and exact readiness evidence
+- .context/orchestrator/state.json with the current status and next action
+
+Do not report merge_ready: yes if the script fails, if active unresolved threads are nonzero, if mergeStateStatus is not CLEAN, if checks are failing/pending, or if the PR is draft.
 
 Write concise findings to <TASK_DIR>/final-review.md.
 
@@ -115,7 +127,52 @@ Final response only:
 status:
 skills_used:
 merge_ready: yes/no
+pr_url:
+head_oid:
+merge_state:
+active_unresolved_threads:
 blocking_items:
 artifact_paths:
+next_needed:
+```
+
+## Finish Worker
+
+```text
+You are the finish worker for task <TASK_ID>.
+Workspace: <CWD>
+You are not alone in the codebase; do not revert others' edits.
+
+Only proceed if explicit user merge authorization is present.
+
+Read:
+- AGENTS.md and repo-local agent docs it points to
+- <TASK_DIR>/pr.md
+- <TASK_DIR>/final-review.md
+- .context/orchestrator/state.json
+- .context/orchestrator/decisions.md
+- <SKILL_DIR>/references/pr-readiness-gate.md
+- <SKILL_DIR>/references/finish-workflow.md
+
+Run the PR readiness gate before merging. If it fails, stop and update artifacts with blockers.
+
+If the gate passes:
+- merge the PR using an allowed repository merge method
+- fetch the target branch
+- verify the local workspace or target checkout is in sync with the remote target branch
+- update <TASK_DIR>/pr.md, <TASK_DIR>/final-review.md, .context/orchestrator/state.json, and .context/orchestrator/decisions.md
+
+Do not start the next task. Set next_needed to orch:next.
+
+Final response only:
+status:
+skills_used:
+pr_url:
+merge_commit:
+target_branch:
+target_sha:
+sync_state:
+artifact_paths:
+blockers:
 next_needed:
 ```
