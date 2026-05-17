@@ -14,7 +14,8 @@ The orchestrator should manage state, not absorb every detail.
 
 - Current task id and status.
 - Decision needed now.
-- PR URL/check state when relevant.
+- PR URL, head SHA, check state, merge state, and active unresolved review-thread count when relevant.
+- For `orch:finish`, merge commit, target branch SHA, sync state, and next command.
 - Blockers and user decisions.
 
 ## Main Context Should Not Contain
@@ -26,4 +27,4 @@ The orchestrator should manage state, not absorb every detail.
 
 ## Compaction
 
-If the main thread grows long, run or suggest `/compact` after state is persisted. Before compaction, ensure `state.json`, current task artifacts, and PR metadata are current.
+If the main thread grows long, run or suggest `/compact` after state is persisted. Before compaction, ensure `state.json`, current task artifacts, and PR metadata are current. If CI, review threads, draft state, or merge state changed remotely, refresh `.context` before compacting or claiming readiness.

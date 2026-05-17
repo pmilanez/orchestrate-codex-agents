@@ -56,7 +56,15 @@ Then, after a backlog/spec exists:
 Use orchestrate-codex-agents. orch:next
 ```
 
-Other supported conversational shortcuts:
+After `orch:next` stops at a clean PR and you approve merge:
+
+```text
+orch:finish
+```
+
+The happy path has three user commands: `orch:init`, `orch:next`, and `orch:finish`.
+
+Support/diagnostic shortcuts:
 
 ```text
 orch:status
@@ -65,6 +73,24 @@ orch:resume
 ```
 
 The `/orch:*` aliases are documented in the skill, but Codex custom slash commands are not treated as a stable extension point yet. Prefer the non-slash form.
+
+## PR Readiness
+
+`orch:next` must run the final gate before stopping at merge-ready. The gate is thread-aware: it checks the latest PR head, draft state, `mergeStateStatus`, status checks, and GitHub review threads through GraphQL.
+
+Use `orch:review` only as a support command when you want to re-audit an existing PR state without starting or finishing a task.
+
+The bundled helper is read-only:
+
+```bash
+skills/orchestrate-codex-agents/scripts/check_pr_readiness.sh <pr-number-or-url> --repo <owner/repo>
+```
+
+Even when the gate passes, merge still requires explicit user authorization.
+
+## Finish Flow
+
+Use `orch:finish` only after the user approves merge. It re-runs the final PR gate, merges, syncs the target branch when safe, updates `.context`, and stops with `next_command: orch:next`.
 
 ## Conductor Roadmap
 
